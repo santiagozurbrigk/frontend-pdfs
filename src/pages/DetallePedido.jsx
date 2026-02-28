@@ -134,7 +134,7 @@ const DetallePedido = () => {
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="text-sm text-gray-600">Acabado</p>
                 <p className="font-medium text-gray-800">
-                  {pedido.acabado?.charAt(0).toUpperCase() + pedido.acabado?.slice(1)}
+                  {pedido.acabado === 'normal' ? 'Abrochado' : (pedido.acabado?.charAt(0).toUpperCase() + pedido.acabado?.slice(1))}
                 </p>
               </div>
               <div className="bg-gray-50 p-4 rounded-lg">
@@ -198,8 +198,10 @@ const DetallePedido = () => {
                 // Calcular desglose correcto
                 const precioPorPagina = precios[pedido.tipo_impresion] || 50
                 const precioImpresion = precioPorPagina * (pedido.num_paginas || 0) * (pedido.copias || 1)
+                // Contar cantidad de archivos (separados por comas)
+                const cantidadArchivos = pedido.archivo ? pedido.archivo.split(',').filter(a => a.trim()).length : 1
                 const precioAnillado = pedido.acabado === 'anillado' 
-                  ? (precios.anillado || 2500) * (pedido.copias || 1) 
+                  ? (precios.anillado || 2500) * cantidadArchivos 
                   : 0
                 
                 return (
@@ -210,7 +212,7 @@ const DetallePedido = () => {
                     </div>
                     {pedido.acabado === 'anillado' && (
                       <div className="flex justify-between items-center text-gray-600">
-                        <span>Anillado ({pedido.copias || 1} unidades)</span>
+                        <span>Anillado ({cantidadArchivos} archivo{cantidadArchivos !== 1 ? 's' : ''})</span>
                         <span>${precioAnillado.toFixed(2)}</span>
                       </div>
                     )}

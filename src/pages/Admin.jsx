@@ -1094,10 +1094,12 @@ const Admin = () => {
                     <p className="text-sm text-gray-600 mb-1">Acabado</p>
                     <p className="font-medium text-gray-900">
                       {pedidoSeleccionado.acabado
-                        ? pedidoSeleccionado.acabado
-                            .split('_')
-                            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                            .join(' ')
+                        ? pedidoSeleccionado.acabado === 'normal'
+                          ? 'Abrochado'
+                          : pedidoSeleccionado.acabado
+                              .split('_')
+                              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                              .join(' ')
                         : 'N/A'}
                     </p>
                   </div>

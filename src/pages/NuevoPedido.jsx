@@ -12,10 +12,10 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 
 const NuevoPedido = () => {
   const [formData, setFormData] = useState({
-    tipo_impresion: 'simple_faz',
-    acabado: 'normal',
+    tipo_impresion: '',
+    acabado: '',
     num_paginas: '',
-    copias: '1',
+    copias: '',
     observaciones: ''
   })
   const [archivos, setArchivos] = useState([])
@@ -132,8 +132,9 @@ const NuevoPedido = () => {
     const precioPorPagina = precios[formData.tipo_impresion] || 50
     const totalPaginas = parseInt(formData.num_paginas) || 0
     const copias = parseInt(formData.copias) || 1
-    // El precio del anillado se multiplica por el número de copias
-    const precioAnillado = formData.acabado === 'anillado' ? (precios.anillado || 2500) * copias : 0
+    // El precio del anillado se multiplica por el número de archivos (cada archivo necesita su propio anillado)
+    const cantidadArchivos = archivos.length || 0
+    const precioAnillado = formData.acabado === 'anillado' ? (precios.anillado || 2500) * cantidadArchivos : 0
 
     return (precioPorPagina * totalPaginas * copias) + precioAnillado
   }
@@ -143,8 +144,33 @@ const NuevoPedido = () => {
     setError('')
     setLoading(true)
 
+    // Validar que todos los campos estén completos
     if (archivos.length === 0) {
       setError('Debes subir al menos un archivo')
+      setLoading(false)
+      return
+    }
+
+    if (!formData.tipo_impresion) {
+      setError('Debes seleccionar un tipo de impresión')
+      setLoading(false)
+      return
+    }
+
+    if (!formData.acabado) {
+      setError('Debes seleccionar un acabado')
+      setLoading(false)
+      return
+    }
+
+    if (!formData.num_paginas || parseInt(formData.num_paginas) === 0) {
+      setError('El número de páginas es obligatorio. Por favor, sube archivos PDF válidos.')
+      setLoading(false)
+      return
+    }
+
+    if (!formData.copias || parseInt(formData.copias) < 1) {
+      setError('Debes especificar al menos 1 copia')
       setLoading(false)
       return
     }
@@ -227,10 +253,11 @@ const NuevoPedido = () => {
             value={formData.tipo_impresion}
             onChange={handleChange}
             className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+            required
           >
+            <option value="">Seleccione un tipo de impresión</option>
             <option value="simple_faz">Simple faz</option>
             <option value="doble_faz">Doble faz</option>
-            <option value="doble_faz_2pag">Doble faz (2 páginas por hoja)</option>
           </select>
         </div>
 
@@ -243,8 +270,10 @@ const NuevoPedido = () => {
             value={formData.acabado}
             onChange={handleChange}
             className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+            required
           >
-            <option value="normal">Normal</option>
+            <option value="">Seleccione un acabado</option>
+            <option value="normal">Abrochado</option>
             <option value="anillado">Anillado</option>
           </select>
         </div>
@@ -293,6 +322,7 @@ const NuevoPedido = () => {
             className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
             min="1"
             required
+            placeholder="Ingrese la cantidad de copias"
           />
         </div>
 

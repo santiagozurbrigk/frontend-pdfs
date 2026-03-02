@@ -132,9 +132,10 @@ const NuevoPedido = () => {
     const precioPorPagina = precios[formData.tipo_impresion] || 50
     const totalPaginas = parseInt(formData.num_paginas) || 0
     const copias = parseInt(formData.copias) || 1
-    // El precio del anillado se multiplica por el número de archivos (cada archivo necesita su propio anillado)
+    // El precio del anillado se multiplica por el número de archivos y por el número de copias
+    // (cada copia de cada archivo necesita su propio anillado)
     const cantidadArchivos = archivos.length || 0
-    const precioAnillado = formData.acabado === 'anillado' ? (precios.anillado || 2500) * cantidadArchivos : 0
+    const precioAnillado = formData.acabado === 'anillado' ? (precios.anillado || 2500) * cantidadArchivos * copias : 0
 
     return (precioPorPagina * totalPaginas * copias) + precioAnillado
   }

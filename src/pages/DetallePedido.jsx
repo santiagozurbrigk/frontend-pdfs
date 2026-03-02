@@ -200,19 +200,21 @@ const DetallePedido = () => {
                 const precioImpresion = precioPorPagina * (pedido.num_paginas || 0) * (pedido.copias || 1)
                 // Contar cantidad de archivos (separados por comas)
                 const cantidadArchivos = pedido.archivo ? pedido.archivo.split(',').filter(a => a.trim()).length : 1
+                const copias = pedido.copias || 1
+                const totalAnillados = cantidadArchivos * copias
                 const precioAnillado = pedido.acabado === 'anillado' 
-                  ? (precios.anillado || 2500) * cantidadArchivos 
+                  ? (precios.anillado || 2500) * totalAnillados 
                   : 0
                 
                 return (
                   <>
                     <div className="flex justify-between items-center text-gray-600">
-                      <span>Impresión ({pedido.num_paginas || 0} páginas × {pedido.copias || 1} copias)</span>
+                      <span>Impresión ({pedido.num_paginas || 0} páginas × {copias} copias)</span>
                       <span>${precioImpresion.toFixed(2)}</span>
                     </div>
                     {pedido.acabado === 'anillado' && (
                       <div className="flex justify-between items-center text-gray-600">
-                        <span>Anillado ({cantidadArchivos} archivo{cantidadArchivos !== 1 ? 's' : ''})</span>
+                        <span>Anillado ({totalAnillados} unidad{totalAnillados !== 1 ? 'es' : ''})</span>
                         <span>${precioAnillado.toFixed(2)}</span>
                       </div>
                     )}

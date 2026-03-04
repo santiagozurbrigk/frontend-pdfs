@@ -22,6 +22,7 @@ const NuevoPedido = () => {
   const [loading, setLoading] = useState(false)
   const [contandoPaginas, setContandoPaginas] = useState(false)
   const [error, setError] = useState('')
+  const [paginasEditables, setPaginasEditables] = useState(false) // Controla si el campo puede editarse manualmente
   const [precios, setPrecios] = useState({
     simple_faz: 50,
     doble_faz: 80,
@@ -55,7 +56,7 @@ const NuevoPedido = () => {
     })
   }
 
-  // Función para contar páginas de un PDF
+  // Función para contar páginas de un PDF con timeout y mejor manejo de errores
   const contarPaginasPDF = async (file) => {
     return new Promise((resolve, reject) => {
       // Solo procesar archivos PDF
@@ -65,18 +66,40 @@ const NuevoPedido = () => {
         return
       }
 
+      // Timeout de 30 segundos para evitar que se cuelgue
+      const timeout = setTimeout(() => {
+        reject(new Error('Timeout: El archivo PDF tardó demasiado en procesarse'))
+      }, 30000)
+
       const reader = new FileReader()
       reader.onload = async (e) => {
         try {
+          clearTimeout(timeout)
           const typedArray = new Uint8Array(e.target.result)
-          const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise
+          
+          // Intentar cargar el PDF con opciones adicionales para manejar PDFs problemáticos
+          const loadingTask = pdfjsLib.getDocument({ 
+            data: typedArray,
+            // Opciones adicionales para manejar PDFs corruptos o con problemas
+            stopAtErrors: false,
+            maxImageSize: 1024 * 1024, // 1MB máximo por imagen
+            verbosity: 0 // Reducir logs
+          })
+          
+          const pdf = await loadingTask.promise
           resolve(pdf.numPages)
         } catch (error) {
+          clearTimeout(timeout)
           console.error('Error al leer PDF:', error)
-          reject(error)
+          // Proporcionar un mensaje de error más descriptivo
+          const errorMessage = error.message || 'Error desconocido al procesar el PDF'
+          reject(new Error(`No se pudo procesar el PDF: ${errorMessage}. El archivo puede estar corrupto o tener un formato no soportado.`))
         }
       }
-      reader.onerror = reject
+      reader.onerror = (error) => {
+        clearTimeout(timeout)
+        reject(new Error('Error al leer el archivo. Por favor, verifica que el archivo no esté corrupto.'))
+      }
       reader.readAsArrayBuffer(file)
     })
   }
@@ -108,10 +131,24 @@ const NuevoPedido = () => {
             ...prev,
             num_paginas: totalPaginas.toString()
           }))
+          setPaginasEditables(false) // Mantener solo lectura cuando funciona automáticamente
+          // Si hubo errores pero al menos algunos archivos se procesaron, mostrar advertencia
+          if (errores.length > 0) {
+            setError(`Advertencia: No se pudieron contar las páginas de algunos archivos: ${errores.join(', ')}. Se contaron ${totalPaginas} páginas de los archivos procesados correctamente. Puedes ajustar el número de páginas manualmente si es necesario.`)
+            setPaginasEditables(true) // Permitir edición si hay errores parciales
+          }
         } else if (errores.length > 0) {
-          setError(`No se pudieron contar las páginas de algunos archivos: ${errores.join(', ')}. Por favor, contacta al administrador.`)
+          // Si todos los archivos fallaron, permitir entrada manual
+          setError(`No se pudieron contar las páginas automáticamente de los archivos: ${errores.join(', ')}. Por favor, ingresa el número de páginas manualmente en el campo correspondiente.`)
+          // Habilitar el campo para entrada manual
+          setFormData(prev => ({
+            ...prev,
+            num_paginas: ''
+          }))
+          setPaginasEditables(true) // Permitir edición cuando falla completamente
         } else {
           setError('Los archivos seleccionados no son PDFs. Solo se pueden procesar archivos PDF.')
+          setPaginasEditables(false)
         }
       } catch (error) {
         console.error('Error al procesar archivos:', error)
@@ -125,6 +162,7 @@ const NuevoPedido = () => {
         ...prev,
         num_paginas: ''
       }))
+      setPaginasEditables(false) // Volver a solo lectura cuando no hay archivos
     }
   }
 
@@ -297,12 +335,21 @@ const NuevoPedido = () => {
             type="number"
             name="num_paginas"
             value={formData.num_paginas}
-            readOnly
-            className="w-full p-2 border border-gray-300 rounded-lg bg-gray-50 cursor-not-allowed"
+            onChange={handleChange}
+            readOnly={!paginasEditables && !contandoPaginas}
+            className={`w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 ${
+              !paginasEditables && !contandoPaginas ? 'bg-gray-50 cursor-not-allowed' : ''
+            }`}
             min="1"
             required
             disabled={contandoPaginas}
-            placeholder={archivos.length === 0 ? "Sube archivos para calcular automáticamente" : ""}
+            placeholder={
+              archivos.length === 0 
+                ? "Sube archivos para calcular automáticamente" 
+                : paginasEditables 
+                  ? "Ingresa el número de páginas manualmente" 
+                  : "Se calculará automáticamente"
+            }
           />
           {contandoPaginas && (
             <p className="text-xs text-gray-500 mt-1">

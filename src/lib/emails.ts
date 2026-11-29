@@ -31,7 +31,7 @@ export function emailListo(p: DatosListo) {
       `<p style="font-size:15px;line-height:1.5;margin:0 0 8px">Ya podés pasar a retirarlo por el local. Mencioná el número de pedido <b>#${p.numero}</b>.</p>
 <ul style="font-size:14px;color:#334155;margin:8px 0 16px;padding-left:20px">${lista}</ul>
 <p style="font-size:15px;line-height:1.5;margin:0;padding:12px 14px;background:#fef9c3;border-radius:10px">
-<b>Tenés 30 días para retirarlo: hasta el ${vence}.</b> Pasado ese plazo el pedido vence y se descarta, sin devolución del importe.</p>`),
+<b>Tenés 30 días para retirarlo: hasta el ${vence}.</b> Pasado ese plazo el pedido vence y se descarta.</p>`),
     text: `¡Hola ${p.nombre}! Tu pedido #${p.numero} de Impresiones Low Cost está listo para retirar. Tenés 30 días para retirarlo: hasta el ${vence}. Pasado ese plazo el pedido vence y se descarta.`,
   };
 }

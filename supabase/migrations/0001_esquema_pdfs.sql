@@ -104,6 +104,7 @@ create table public.order_files (
   ruta text,          -- ruta en el bucket "archivos" (pedidos nuevos)
   url text,           -- link de S3 (pedidos del sistema viejo)
   paginas integer,
+  paginas_manual boolean not null default false,  -- el cliente cargó las páginas porque el PDF no se pudo leer
   tamano bigint
 );
 create index order_files_order_idx on public.order_files (order_id);
@@ -190,7 +191,7 @@ create or replace function public.pedido_json(o public.orders) returns jsonb
 language sql stable set search_path = '' as $$
   select to_jsonb(o) || jsonb_build_object(
     'cliente', (select jsonb_build_object('nombre', p.nombre, 'email', p.email, 'telefono', p.telefono) from public.profiles p where p.id = o.user_id),
-    'archivos', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'nombre', f.nombre, 'ruta', f.ruta, 'url', f.url, 'paginas', f.paginas, 'tamano', f.tamano) order by f.id)
+    'archivos', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'nombre', f.nombre, 'ruta', f.ruta, 'url', f.url, 'paginas', f.paginas, 'paginas_manual', f.paginas_manual, 'tamano', f.tamano) order by f.id)
                           from public.order_files f where f.order_id = o.id), '[]'::jsonb),
     'entregado_por_nombre', (select p.nombre from public.profiles p where p.id = o.entregado_por))
 $$;

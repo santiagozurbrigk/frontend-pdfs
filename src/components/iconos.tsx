@@ -1,0 +1,23 @@
+type P = { className?: string };
+const base = (d: React.ReactNode) => function Icono({ className = "size-5" }: P) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>{d}</svg>;
+};
+export const IconoCarrito = base(<><circle cx="9" cy="20" r="1.3" /><circle cx="18" cy="20" r="1.3" /><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.5-1.2l1.7-7.3H6" /></>);
+export const IconoBuscar = base(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>);
+export const IconoUsuario = base(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>);
+export const IconoLibro = base(<><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5v-2Z" /><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19" /></>);
+export const IconoMas = base(<path d="M12 5v14M5 12h14" />);
+export const IconoMenos = base(<path d="M5 12h14" />);
+export const IconoX = base(<path d="M6 6l12 12M18 6 6 18" />);
+export const IconoCheck = base(<path d="m5 12.5 4.5 4.5L19 7.5" />);
+export const IconoImprimir = base(<><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></>);
+export const IconoEscaner = base(<><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" /><path d="M8 8v8M11 8v8M14 8v8M17 8v8" /></>);
+export const IconoWhatsapp = base(<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.2l-4.7 1.3Zm5.2-11.6c-.2 1.9 2.7 5.4 5.2 5.7.8.1 1.6-.6 1.7-1.2l-1.8-.9-.8.8c-1-.4-2-1.4-2.4-2.4l.8-.8-.9-1.8c-.6.1-1.7.6-1.8 1.4Z" />);
+export const IconoMail = base(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>);
+export const IconoGrafico = base(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>);
+export const IconoLista = base(<><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>);
+export const IconoPrecio = base(<><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></>);
+export const IconoCopia = base(<><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>);
+export const IconoCaja = base(<><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" /><path d="m3 8 9 5 9-5M12 13v8" /></>);
+export const IconoSalir = base(<><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5M5 12h11" /></>);
+export const IconoMenu = base(<path d="M4 7h16M4 12h16M4 17h16" />);

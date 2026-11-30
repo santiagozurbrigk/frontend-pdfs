@@ -14,5 +14,5 @@ Next.js en Vercel + Supabase (base, usuarios, archivos y funciones) + Mercado Pa
 ## Variables
 
 Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`.
-Secretos de funciones (Supabase): `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `SITIO_URL`, `CRON_SECRET`.
+Secretos de funciones (Supabase): `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `RESEND_API_KEY` (opcionales: `EMAIL_FROM`, `SITIO_URL`). La tarea diaria usa una clave en Vault (migración 0003).
 Sin `MP_ACCESS_TOKEN` los pedidos entran directo como "pendiente" (sin pago online).

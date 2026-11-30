@@ -5,8 +5,10 @@
 import { admin, json } from "../_shared/comun.ts";
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return json({ error: "no autorizado" }, 401);
   const db = admin();
+  // La clave está guardada en Vault (la tarea programada la lee de ahí); nadie la copia a mano.
+  const { data: ok } = await db.rpc("cron_secreto_ok", { s: req.headers.get("x-cron-secret") ?? "" });
+  if (ok !== true) return json({ error: "no autorizado" }, 401);
   const ahora = new Date();
   const hace = (dias: number) => new Date(ahora.getTime() - dias * 864e5).toISOString();
 

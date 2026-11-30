@@ -14,7 +14,7 @@ export default function Page() {
     e.preventDefault();
     setError(""); setEstado("cargando");
     const { error } = await supabaseNavegador().auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${location.origin}/auth/confirm?next=/restablecer`,
+      redirectTo: `${location.origin}/auth/confirm`, // la plantilla agrega ?token_hash=...&type=recovery
     });
     if (error) { setError(traducirError(error.message)); setEstado(""); return; }
     setEstado("ok");

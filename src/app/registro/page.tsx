@@ -22,7 +22,7 @@ export default function Page() {
       password: f.clave,
       options: {
         data: { nombre: f.nombre.trim(), telefono: f.telefono.trim() },
-        emailRedirectTo: `${location.origin}/auth/confirm?next=/`,
+        emailRedirectTo: `${location.origin}/auth/confirm`,
       },
     });
     setCargando(false);

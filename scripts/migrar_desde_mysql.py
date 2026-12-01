@@ -84,7 +84,7 @@ def main(src, out):
         listo = cambio if estado in ('listo', 'entregado') else 'null'
         orows.append(f"({p['id']},{p['id']},'{uid(p['usuario_id'])}','{estado}',{q(p['tipo_impresion'])},{q(acabado)},{max(p['copias'], 1)},"
                      f"{max(p['num_paginas'], 1)},{p['precio_total']},{q((p['observaciones'] or '').strip())},{ts(p['createdAt'])},"
-                     f"{listo},{listo if estado == 'listo' else 'null'}::timestamptz + interval '30 days',"
+                     f"{listo},{f'greatest({listo}::timestamptz, now())' if estado == 'listo' else 'null::timestamptz'} + interval '30 days',"
                      f"{cambio if estado == 'entregado' else 'null'})")
         for url in [a.strip() for a in (p['archivo'] or '').split(',') if a.strip()]:
             frows.append(f"({p['id']},{q(nombre_archivo(url))},{q(url)})")

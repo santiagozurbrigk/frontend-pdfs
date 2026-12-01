@@ -1,7 +1,7 @@
 // Tarea diaria (la llama pg_cron):
 //  1. Pedidos "listo" con 30 días cumplidos -> "vencido".
 //  2. Pedidos "esperando pago" de más de 24 hs -> "cancelado".
-//  3. Borra los archivos 7 días después de entregado, vencido o cancelado.
+//  3. Borra los archivos 7 días después de entregado, vencido o cancelado (decisión del dueño).
 import { admin, json } from "../_shared/comun.ts";
 
 Deno.serve(async (req) => {
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
 
   // Archivos a borrar (en tandas para no pasarse del tiempo de la función)
   const { data: aBorrar } = await db.from("orders").select("id, order_files(ruta)").is("archivos_borrados_at", null)
-    .or(`and(estado.eq.entregado,entregado_at.lte.${hace(7)}),and(estado.eq.vencido,vence_at.lte.${hace(7)}),and(estado.eq.cancelado,cancelado_at.lte.${hace(1)})`)
+    .or(`and(estado.eq.entregado,entregado_at.lte.${hace(7)}),and(estado.eq.vencido,vence_at.lte.${hace(7)}),and(estado.eq.cancelado,cancelado_at.lte.${hace(7)})`)
     .limit(300);
   let archivos = 0;
   for (const o of aBorrar ?? []) {

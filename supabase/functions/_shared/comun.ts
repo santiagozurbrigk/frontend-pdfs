@@ -35,6 +35,8 @@ export async function crearPreferenciaMp(pedido: { id: number; numero: number; t
       auto_return: "approved",
       notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mp-webhook`,
       statement_descriptor: "IMPRESIONES LOWCOST",
+      // Sin efectivo (Rapipago / Pago Fácil): tarda en acreditarse y el pedido se cancela a las 24 hs.
+      payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "atm" }] },
       expires: true,
       expiration_date_to: vence,
     }),

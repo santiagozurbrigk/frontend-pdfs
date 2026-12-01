@@ -47,7 +47,7 @@ export default function Inicio() {
           <div className="flex items-end justify-between"><h2 className="text-lg font-bold">Tus últimos pedidos</h2><Link href="/mis-pedidos" className="text-sm font-semibold text-blue-700">Ver todos</Link></div>
           <div className="grid gap-3 sm:grid-cols-3">
             {ultimos.map((p) => (
-              <Link key={p.id} href="/mis-pedidos"><Tarjeta className="p-4 transition hover:ring-blue-300">
+              <Link key={p.id} href="/mis-pedidos" className="block min-w-0"><Tarjeta className="p-4 transition hover:ring-blue-300">
                 <div className="flex items-center justify-between gap-2"><span className="font-bold">#{p.numero}</span><EstadoChip estado={p.estado} /></div>
                 <p className="mt-1 truncate text-sm text-slate-600">{p.archivos.map((a) => a.nombre).join(", ")}</p>
                 <p className="mt-1 text-xs text-slate-500">{fecha(p.created_at)} · {precio(p.total)}</p>

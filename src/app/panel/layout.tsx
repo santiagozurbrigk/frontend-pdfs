@@ -27,7 +27,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
   if (seccion?.admin === true && perfil.rol !== "admin") return <Vacio titulo="Sin acceso" />;
 
   return (
-    <div className="lg:grid lg:grid-cols-[210px_1fr] lg:gap-8">
+    <div className="lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-8">
       <nav className="-mx-4 mb-5 flex gap-1 overflow-x-auto px-4 pb-1 print:hidden lg:mx-0 lg:mb-0 lg:flex-col lg:overflow-visible lg:px-0">
         <p className="mb-2 hidden px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 lg:block">{perfil.rol === "admin" ? "Administración" : "Panel del local"}</p>
         {secciones.map((s) => (

@@ -61,7 +61,7 @@ function MisPedidos() {
           <ul className="mt-3 space-y-1 text-sm text-slate-700">
             {p.archivos.map((a) => <li key={a.id} className="flex justify-between gap-3"><span className="truncate">{a.nombre}</span>{a.paginas != null && <span className="shrink-0 text-slate-500">{a.paginas} pág.</span>}</li>)}
           </ul>
-          <p className="mt-2 text-xs text-slate-500">{TIPOS[p.tipo_impresion]} · {ACABADOS[p.acabado]} · {p.copias} {p.copias === 1 ? "copia" : "copias"} · {p.paginas} páginas</p>
+          <p className="mt-2 text-xs text-slate-500">{TIPOS[p.tipo_impresion]} · {ACABADOS[p.acabado]} · {p.copias} {p.copias === 1 ? "copia" : "copias"} · {p.paginas} {p.paginas === 1 ? "página" : "páginas"}</p>
           {p.estado === "listo" && p.vence_at && <Aviso tipo="ok">¡Ya podés retirarlo! Tenés tiempo hasta el <b>{fecha(p.vence_at)}</b>.</Aviso>}
           {p.estado === "vencido" && <p className="mt-2 text-sm text-slate-600">Pasaron los 30 días para retirarlo.</p>}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">

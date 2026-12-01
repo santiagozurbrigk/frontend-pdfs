@@ -105,8 +105,8 @@ export default function NuevoPedido() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <div className="space-y-5">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 space-y-5">
         <h1 className="text-2xl font-bold tracking-tight">Nuevo pedido</h1>
 
         <Tarjeta className="p-4 sm:p-5">
@@ -130,7 +130,7 @@ export default function NuevoPedido() {
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-rose-50 text-[10px] font-bold text-rose-600">PDF</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{a.file.name}</p>
-                    <p className="text-xs text-slate-500">{tamano(a.file.size)} · {a.leyendo ? "contando páginas…" : a.paginas ? `${a.paginas} páginas` : "no pudimos leer las páginas"}</p>
+                    <p className="text-xs text-slate-500">{tamano(a.file.size)} · {a.leyendo ? "contando páginas…" : a.paginas ? `${a.paginas} ${a.paginas === 1 ? "página" : "páginas"}` : "no pudimos leer las páginas"}</p>
                     {!a.leyendo && a.paginas == null && (
                       <label className="mt-1 flex items-center gap-2 text-xs text-slate-700">Cantidad de páginas:
                         <input type="number" min={1} value={a.manual} onChange={(e) => setArchivos(archivos.map((x) => (x.id === a.id ? { ...x, manual: e.target.value } : x)))}

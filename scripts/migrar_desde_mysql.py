@@ -2,7 +2,7 @@
 Idempotente: se puede volver a correr el día del cambio para traer usuarios y pedidos nuevos.
 Uso: python3 -I migrar_desde_mysql.py <export-pdfs.json.gz> <carpeta_salida>
 """
-import gzip, json, os, sys, uuid, urllib.parse
+import gzip, json, os, sys, unicodedata, uuid, urllib.parse
 
 NS = uuid.UUID('3c1d7f52-9a0b-4e61-8d2f-5b7e1a9c4d20')
 ESTADOS = {'pendiente': 'pendiente', 'en_proceso': 'en_proceso', 'listo_para_retirar': 'listo', 'retirado': 'entregado'}
@@ -36,7 +36,15 @@ def chunks(out, prefix, header, rows, footer):
 def nombre_archivo(url):
     base = urllib.parse.unquote(url.rsplit('/', 1)[-1])
     pre, _, resto = base.partition('-')  # el sistema viejo antepone "<timestamp>-"
-    return resto if pre.isdigit() and resto else base
+    nombre = resto if pre.isdigit() and resto else base
+    if ' ' not in nombre: nombre = nombre.replace('+', ' ')  # S3 guardó los espacios como "+"
+    nombre = nombre.replace('Ã_', 'í')  # el sistema viejo cambió el byte de la "í" por "_"
+    for _ in range(3):  # el sistema viejo guardó UTF-8 leído como Latin-1 ("MÃ³dulo"), a veces dos veces
+        try: nombre = nombre.encode('latin1').decode('utf8')
+        except (UnicodeEncodeError, UnicodeDecodeError): break
+    for mal, bien in (('Ã¡', 'á'), ('Ã©', 'é'), ('Ã\xad', 'í'), ('Ã³', 'ó'), ('Ãº', 'ú'), ('Ã±', 'ñ'), ('Â°', '°')):
+        nombre = nombre.replace(mal, bien)  # nombres que mezclan letras bien y mal codificadas
+    return unicodedata.normalize('NFC', nombre)
 
 def main(src, out):
     os.makedirs(out, exist_ok=True)

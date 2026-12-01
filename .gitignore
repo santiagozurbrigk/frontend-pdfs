@@ -34,3 +34,4 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 *.json.gz
+__pycache__/

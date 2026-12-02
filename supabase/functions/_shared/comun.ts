@@ -15,10 +15,16 @@ export const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.
 });
 
 export const sitio = () => Deno.env.get("SITIO_URL") ?? "https://lowcostimpresiones.vercel.app";
+// El cliente vuelve de Mercado Pago al mismo dominio desde el que pagó (así conserva la sesión).
+const ORIGENES = ["https://lowcostimpresiones.com", "https://www.lowcostimpresiones.com", "https://lowcostimpresiones.vercel.app"];
+export const sitioDe = (req: Request) => {
+  const o = req.headers.get("origin") ?? "";
+  return ORIGENES.includes(o) || /^https:\/\/frontend-pdfs-[a-z0-9-]+\.vercel\.app$/.test(o) ? o : sitio();
+};
 export const tokenMp = () => Deno.env.get("MP_ACCESS_TOKEN") ?? "";
 
 // Crea la preferencia de Checkout Pro de Mercado Pago para un pedido.
-export async function crearPreferenciaMp(pedido: { id: number; numero: number; total: number }, email: string) {
+export async function crearPreferenciaMp(pedido: { id: number; numero: number; total: number }, email: string, base = sitio()) {
   const vence = new Date(Date.now() + 24 * 3600_000).toISOString();
   const r = await fetch("https://api.mercadopago.com/checkout/preferences", {
     method: "POST",
@@ -28,9 +34,9 @@ export async function crearPreferenciaMp(pedido: { id: number; numero: number; t
       payer: { email },
       external_reference: String(pedido.id),
       back_urls: {
-        success: `${sitio()}/pago?pedido=${pedido.numero}`,
-        pending: `${sitio()}/pago?pedido=${pedido.numero}`,
-        failure: `${sitio()}/pago?pedido=${pedido.numero}`,
+        success: `${base}/pago?pedido=${pedido.numero}`,
+        pending: `${base}/pago?pedido=${pedido.numero}`,
+        failure: `${base}/pago?pedido=${pedido.numero}`,
       },
       auto_return: "approved",
       notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mp-webhook`,

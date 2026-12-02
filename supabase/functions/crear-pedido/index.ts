@@ -3,7 +3,7 @@
 // También sirve para volver a pagar un pedido existente ({ pagar_pedido_id }).
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { PDFDocument } from "npm:pdf-lib@1.17.1";
-import { admin, cors, crearPreferenciaMp, json, tokenMp } from "../_shared/comun.ts";
+import { admin, cors, crearPreferenciaMp, json, sitioDe, tokenMp } from "../_shared/comun.ts";
 
 type ArchivoIn = { ruta: string; nombre: string; tamano: number; paginas_cliente: number; manual: boolean };
 const TIPOS = ["simple_faz", "doble_faz", "doble_faz_2pag"];
@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
       const { data: p } = await db.from("orders").select("id,numero,total,estado,user_id").eq("id", body.pagar_pedido_id).single();
       if (!p || p.user_id !== user.id || p.estado !== "esperando_pago") return json({ error: "Ese pedido no se puede pagar" }, 400);
       if (!cobrar) return json({ error: "El pago online todavía no está habilitado" }, 400);
-      return json({ numero: p.numero, pago_url: await crearPreferenciaMp(p, user.email!) });
+      return json({ numero: p.numero, pago_url: await crearPreferenciaMp(p, user.email!, sitioDe(req)) });
     }
 
     // --- Pedido nuevo ---
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     if (ef) throw ef;
     await db.from("order_events").insert({ order_id: pedido.id, estado: cobrar ? "esperando_pago" : "pendiente", hecho_por: user.id });
 
-    const pago_url = cobrar ? await crearPreferenciaMp(pedido, user.email!) : null;
+    const pago_url = cobrar ? await crearPreferenciaMp(pedido, user.email!, sitioDe(req)) : null;
     return json({ id: pedido.id, numero: pedido.numero, total: pedido.total, pago_url });
   } catch (e) {
     console.error(e);
